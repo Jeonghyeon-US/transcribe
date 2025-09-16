@@ -1,0 +1,209 @@
+{
+  "app": {
+    "title": "Video to Text Converter",
+    "subtitle": "Convert videos to text using AI speech recognition",
+    "currentSettings": "Current Settings",
+    "language": "Language",
+    "model": "Model",
+    "outputFormat": "Output Format",
+    "timestamps": "Timestamps",
+    "audioQuality": "Audio Quality",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "help": "Help",
+    "helpSteps": {
+      "step1": "1. Select a video/audio file to convert.",
+      "step2": "2. Adjust settings if necessary.",
+      "step3": "3. Click the Start Conversion button.",
+      "step4": "4. Check and save the results after conversion is complete."
+    },
+    "helpNote": "Note: Long files may take some time to convert. Please wait while monitoring the progress.",
+    "settingsNote": "Settings are automatically saved and applied to the next conversion."
+  },
+  "language": {
+    "korean": "Korean",
+    "english": "English",
+    "switch": "Change Language"
+  },
+  "fileDropzone": {
+    "title": "Drag and drop video files or",
+    "browseButton": "Browse Files",
+    "selectDifferentFile": "Select Different File",
+    "fileSelected": "File selected!",
+    "dragHere": "Drop files here",
+    "supportedFormats": "Supported formats",
+    "maxFileSize": "Max file size: 2GB",
+    "size": "Size",
+    "format": "Format",
+    "errors": {
+      "unsupportedFormat": "Unsupported file format. Supported formats: {{formats}}",
+      "fileTooLarge": "File size exceeds 2GB.",
+      "cannotReadFile": "Cannot read file information.",
+      "fileSelectionError": "An error occurred while selecting the file."
+    }
+  },
+  "settings": {
+    "title": "Conversion Settings",
+    "whisperEngine": "Whisper Engine Settings",
+    "selectEngine": "Select Whisper Engine",
+    "pleaseSelectEngine": "Please select an engine",
+    "engineStatus": "Engine Status",
+    "installed": "(Installed)",
+    "notInstalled": "(Not Installed)",
+    "engineNotInstalledConfirm": "{{engineName}} engine is not installed.\n\nWould you like to install it now?",
+    "engineInstallSuccess": "{{engineType}} engine has been successfully installed.",
+    "engineInstallFailed": "{{engineType}} engine installation failed: {{error}}",
+    "engineSelectError": "An error occurred while selecting the engine.",
+    "engineInstallError": "An error occurred while installing the engine.",
+    "unknownError": "Unknown error",
+    "speechRecognitionSettings": "Speech Recognition Settings",
+    "creativity": "Creativity Level",
+    "temperature": "Temperature",
+    "accurate": "Accurate",
+    "creative": "Creative",
+    "outputDirectory": "Output Directory",
+    "defaultLocation": "Default location (same folder as input file)",
+    "browse": "Browse",
+    "outputDirectoryError": "An error occurred while selecting output directory.",
+    "fileSettings": "File Settings",
+    "currentStatus": "Current Status",
+    "connected": "Connected",
+    "notConnected": "Not Connected",
+    "type": "Type",
+    "path": "Path",
+    "detecting": "Detecting...",
+    "retryAutoDetection": "Retry Auto Detection",
+    "autoDetectionDesc": "Automatically find Whisper on your system",
+    "customPath": "Custom Path",
+    "setPath": "Set Path",
+    "customPathDesc": "Enter the full path to your Whisper executable",
+    "detectedPaths": "Detected Paths",
+    "selectDetectedPath": "Select Detected Path",
+    "recommended": "(Recommended)",
+    "language": {
+      "title": "Recognition Language",
+      "auto": "Auto Detect",
+      "ko": "Korean",
+      "en": "English", 
+      "ja": "Japanese",
+      "zh": "Chinese",
+      "es": "Spanish",
+      "fr": "French",
+      "de": "German",
+      "ru": "Russian",
+      "it": "Italian",
+      "pt": "Portuguese"
+    },
+    "model": {
+      "title": "Whisper Model",
+      "description": "Larger models are more accurate. Turbo models offer best quality with improved speed"
+    },
+    "output": {
+      "title": "Output Format",
+      "formats": {
+        "txt": "Text File",
+        "srt": "Subtitle File",
+        "vtt": "Web Subtitle",
+        "json": "Detailed Information"
+      }
+    },
+    "audio": {
+      "title": "Audio Extraction Settings",
+      "quality": {
+        "title": "Audio Quality",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "sampleRate": {
+        "title": "Sample Rate"
+      },
+      "channels": {
+        "title": "Channels"
+      },
+      "speedAdjustment": {
+        "title": "Audio Speed Adjustment",
+        "enable": "Enable Speed Adjustment",
+        "description": "Convert 2x speed recordings to 0.5x speed to restore normal playback. Pitch remains unchanged.",
+        "factor": "Speed Factor",
+        "veryFast": "Very Fast",
+        "fast": "Fast",
+        "normal": "Normal Speed",
+        "slow": "Slow",
+        "verySlow": "Very Slow",
+        "recommended": "Recommended"
+      }
+    },
+    "advanced": {
+      "title": "Advanced Settings",
+      "timestamps": "Include Timestamps",
+      "chunkSize": {
+        "title": "Chunk Size (minutes)",
+        "description": "Split long files into smaller chunks for processing"
+      }
+    },
+    "supportedFormats": "Supported Video Formats",
+    "dependencyStatus": "Dependency Status",
+    "info": "Change settings and start conversion.",
+    "resetToDefaults": "Reset to Defaults"
+  },
+  "progress": {
+    "title": "Conversion Progress",
+    "steps": {
+      "preparing": "File Preparation",
+      "extracting": "Audio Extraction",
+      "transcribing": "Speech Recognition", 
+      "completed": "Completed"
+    },
+    "status": {
+      "preparing": "Preparing files...",
+      "extracting": "Extracting audio from video...",
+      "transcribing": "Converting speech to text...",
+      "completed": "Completed",
+      "error": "Error",
+      "processing": "Processing..."
+    },
+    "overall": "Overall Progress",
+    "current": "Current Step Progress",
+    "error": "An error occurred during processing.",
+    "success": "Conversion completed successfully!"
+  },
+  "results": {
+    "title": "Conversion Results",
+    "downloadAll": "Download All Files",
+    "preview": "Preview",
+    "download": "Download",
+    "fileSize": "File Size",
+    "createdAt": "Created",
+    "noResults": "No conversion results yet.",
+    "startConversion": "Select a file and click 'Start Conversion' to begin."
+  },
+  "buttons": {
+    "startConversion": "Start Conversion",
+    "showSettings": "Show Settings",
+    "hideSettings": "Hide Settings", 
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "close": "Close"
+  },
+  "dependencies": {
+    "checking": "Checking...",
+    "installed": "Installed",
+    "notInstalled": "Not Installed",
+    "ffmpeg": "FFmpeg",
+    "whisper": "Whisper.cpp"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning", 
+    "info": "Information",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "mono": "Mono",
+    "stereo": "Stereo"
+  }
+}
