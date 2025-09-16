@@ -121,8 +121,8 @@ class ChunkService {
         startTime: currentStart,
         endTime: chunkEnd,
         duration: actualDuration,
-        // 타임스탬프 오프셋 (오버랩 제거)
-        timestampOffset: chunkIndex === 0 ? 0 : currentStart
+        // 타임스탬프 오프셋: 오버랩을 제거한 후 실제 컨텐츠의 원본 오디오 내 시작 위치
+        timestampOffset: chunkIndex === 0 ? 0 : currentStart + overlap
       });
       
       chunkIndex++;
@@ -286,6 +286,12 @@ class ChunkService {
       }
     }
     
+    // 세그먼트를 타임스탬프 순으로 정렬
+    mergedSegments.sort((a, b) => a.start - b.start);
+    
+    // 타임스탬프 연속성 검증 (개발/디버깅용)
+    this._validateTimestamps(mergedSegments);
+    
     // 최종 결과 구성
     return {
       success: true,
@@ -314,6 +320,44 @@ class ChunkService {
         start: segment.start - overlapToRemove + offset,
         end: segment.end - overlapToRemove + offset
       }));
+  }
+
+  /**
+   * 타임스탬프 연속성 검증 (개발/디버깅용)
+   * @param {Array} segments - 검증할 세그먼트들
+   */
+  _validateTimestamps(segments) {
+    if (segments.length === 0) return;
+    
+    const issues = [];
+    
+    for (let i = 0; i < segments.length - 1; i++) {
+      const current = segments[i];
+      const next = segments[i + 1];
+      
+      // 세그먼트 시작시간이 종료시간보다 늦은 경우
+      if (current.start > current.end) {
+        issues.push(`세그먼트 ${i}: 시작시간(${current.start}) > 종료시간(${current.end})`);
+      }
+      
+      // 큰 간격 감지 (2초 이상)
+      const gap = next.start - current.end;
+      if (gap > 2.0) {
+        issues.push(`세그먼트 ${i}-${i+1} 사이 큰 간격: ${gap.toFixed(2)}초`);
+      }
+      
+      // 겹침 감지
+      if (next.start < current.end) {
+        const overlap = current.end - next.start;
+        issues.push(`세그먼트 ${i}-${i+1} 겹침: ${overlap.toFixed(2)}초`);
+      }
+    }
+    
+    if (issues.length > 0) {
+      console.warn('타임스탬프 검증 이슈 발견:', issues);
+    } else {
+      console.log(`타임스탬프 검증 통과: ${segments.length}개 세그먼트`);
+    }
   }
 
   /**

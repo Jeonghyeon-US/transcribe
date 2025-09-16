@@ -445,7 +445,12 @@ class WhisperService {
       initialPrompt: options.initialPrompt || '',
       condition: options.condition || '',
       fp16: options.fp16 !== false,
-      outputDir: options.outputDir || null
+      outputDir: options.outputDir || null,
+      
+      // Advanced hallucination suppression (PR #1838)
+      wordTimestamps: options.wordTimestamps !== false, // Enable by default for better results
+      hallucinationSilenceThreshold: options.hallucinationSilenceThreshold || null, // Skip silence before hallucinations
+      clipTimestamps: options.clipTimestamps || null // VAD-like functionality
     };
   }
 

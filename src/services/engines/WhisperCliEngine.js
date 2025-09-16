@@ -11,7 +11,7 @@ class WhisperCliEngine extends BaseWhisperEngine {
     super('cli');
     this.supportedModels = [
       'tiny', 'tiny.en', 'base', 'base.en', 'small', 'small.en',
-      'medium', 'medium.en', 'large-v1', 'large-v2', 'large-v3', 'large'
+      'medium', 'medium.en', 'large-v1', 'large-v2', 'large-v3', 'large-v3-turbo', 'large'
     ];
   }
 
@@ -107,11 +107,26 @@ class WhisperCliEngine extends BaseWhisperEngine {
       '--output_dir', outputDir,
       // GitHub issue #2755, OpenAI PR #1903 기반 hallucination 방지 최적화
       '--temperature', options.temperature?.toString() || '0.0',
-      '--beam_size', options.beam_size?.toString() || '5',
+      '--beam_size', options.beam_size?.toString() || '8',
       '--compression_ratio_threshold', options.compression_ratio_threshold?.toString() || '2.4',
       '--logprob_threshold', options.logprob_threshold?.toString() || '-1.0',
       '--no_speech_threshold', options.no_speech_threshold?.toString() || '0.6'
     ];
+
+    // Advanced hallucination suppression (PR #1838)
+    if (options.wordTimestamps !== false) {
+      args.push('--word_timestamps', 'True');
+      
+      // Skip silence before hallucinations (requires word timestamps)
+      if (options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0) {
+        args.push('--hallucination_silence_threshold', options.hallucinationSilenceThreshold.toString());
+      }
+      
+      // VAD-like clip timestamps (requires word timestamps)
+      if (options.clipTimestamps) {
+        args.push('--clip_timestamps', options.clipTimestamps);
+      }
+    }
 
     // 출력 형식 설정
     for (const format of formats) {

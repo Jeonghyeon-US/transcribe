@@ -12,7 +12,7 @@ class WhisperCppEngine extends BaseWhisperEngine {
     this.modelPaths = this._getDefaultModelPaths();
     this.supportedModels = [
       'tiny', 'tiny.en', 'base', 'base.en', 'small', 'small.en',
-      'medium', 'medium.en', 'large-v1', 'large-v2', 'large-v3', 'large'
+      'medium', 'medium.en', 'large-v1', 'large-v2', 'large-v3', 'large-v3-turbo', 'large'
     ];
   }
 
@@ -107,6 +107,21 @@ class WhisperCppEngine extends BaseWhisperEngine {
       '-sns', // suppress non-speech tokens
       '--suppress-regex', '.*(.)\\1{10,}.*' // 10번 이상 반복되는 문자 패턴 억제
     ];
+
+    // Advanced hallucination suppression (PR #1838)
+    if (options.wordTimestamps !== false) {
+      args.push('--word_timestamps', 'true');
+      
+      // Skip silence before hallucinations (requires word timestamps)
+      if (options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0) {
+        args.push('--hallucination_silence_threshold', options.hallucinationSilenceThreshold.toString());
+      }
+      
+      // VAD-like clip timestamps (requires word timestamps)
+      if (options.clipTimestamps) {
+        args.push('--clip_timestamps', options.clipTimestamps);
+      }
+    }
 
     // 출력 형식 설정
     const outputFiles = [];

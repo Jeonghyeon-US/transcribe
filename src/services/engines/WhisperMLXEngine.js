@@ -12,7 +12,7 @@ class WhisperMLXEngine extends BaseWhisperEngine {
     super('mlx');
     this.supportedModels = [
       'tiny', 'small', 'distil-small.en', 'base', 'medium', 'distil-medium.en',
-      'large', 'large-v2', 'distil-large-v2', 'large-v3', 'distil-large-v3'
+      'large', 'large-v2', 'distil-large-v2', 'large-v3', 'large-v3-turbo', 'distil-large-v3'
     ];
     this.supportedQuantizations = [null, '4bit', '8bit'];
     this.isAppleSilicon = this._checkAppleSilicon();
@@ -393,15 +393,27 @@ try:
     print("Lightning Whisper MLX 모델 로딩 완료")
     
     # 음성 인식 실행 (GitHub issue #2755, OpenAI PR #1903 기반 hallucination 방지 최적화)
-    result = whisper.transcribe(
-        audio_path="${audioPath}",
-        language="${options.language || 'ko'}",
-        temperature=0.0,  # deterministic output, reduces hallucination
-        beam_size=5,      # increased beam size for better quality (MLX limitation)
-        no_speech_threshold=0.6,  # proper silence detection
-        logprob_threshold=-1.0,   # log probability threshold for decoder fail
-        compression_ratio_threshold=2.4  # entropy threshold for decoder fail
-    )
+    transcribe_kwargs = {
+        "audio_path": "${audioPath}",
+        "language": "${options.language || 'ko'}",
+        "temperature": 0.0,  # deterministic output, reduces hallucination
+        "beam_size": 8,      # max beam size for preventing hallucination loops (GitHub #2755)
+        "no_speech_threshold": 0.6,  # proper silence detection
+        "logprob_threshold": -1.0,   # log probability threshold for decoder fail
+        "compression_ratio_threshold": 2.4  # entropy threshold for decoder fail
+    }
+    
+    # Advanced hallucination suppression (PR #1838) - requires word timestamps
+    if ${options.wordTimestamps !== false ? 'True' : 'False'}:
+        transcribe_kwargs["word_timestamps"] = True
+        ${options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0 ? 
+          `transcribe_kwargs["hallucination_silence_threshold"] = ${options.hallucinationSilenceThreshold}` : 
+          '# hallucination_silence_threshold not specified'}
+        ${options.clipTimestamps ? 
+          `transcribe_kwargs["clip_timestamps"] = "${options.clipTimestamps}"` : 
+          '# clip_timestamps not specified'}
+    
+    result = whisper.transcribe(**transcribe_kwargs)
     
     # 결과를 JSON 형태로 출력
     print("LIGHTNING_RESULT_START")
