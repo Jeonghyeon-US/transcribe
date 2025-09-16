@@ -1,10 +1,8 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
-const fs = require('fs').promises;
 const DependencyChecker = require('./dependency-checker');
-const ffmpegService = require('../services/ffmpeg-service');
-const whisperManager = require('../services/whisper-engine-manager');
-const { prepareFileContent, logEncodingInfo } = require('../utils/encoding-utils');
+const FFmpegService = require('../services/ffmpeg-service');
+const WhisperService = require('../services/whisper-service');
 const isDev = !app.isPackaged;
 
 // Keep a global reference of the window object
@@ -12,6 +10,8 @@ let mainWindow;
 
 // 서비스 인스턴스들
 const dependencyChecker = new DependencyChecker();
+const ffmpegService = new FFmpegService();
+const whisperService = new WhisperService();
 
 /**
  * 메인 윈도우 생성
@@ -40,7 +40,7 @@ function createMainWindow() {
     mainWindow.webContents.openDevTools();
     
     // renderer process의 console 로그를 main process 터미널에 출력
-    mainWindow.webContents.on('console-message', (event, level, message, line, sourceId) => {
+    mainWindow.webContents.on('console-message', (event, level, message) => {
       console.log(`[RENDERER ${level}] ${message}`);
     });
   } else {
@@ -116,7 +116,7 @@ function setupIpcHandlers() {
   // 전체 의존성 체크 (FFmpeg + Whisper)
   ipcMain.handle('dependencies:check-all', async () => {
     try {
-      const ffmpegResult = await dependencyChecker.checkFFmpeg();
+      await dependencyChecker.checkFFmpeg();
       const whisperResult = await dependencyChecker.checkWhisper();
       
       // WhisperService에 감지된 경로 설정
@@ -640,7 +640,7 @@ function setupIpcHandlers() {
     }
   });
 
-  ipcMain.handle('whisper:get-info', async (event) => {
+  ipcMain.handle('whisper:get-info', async () => {
     try {
       return {
         success: true,
@@ -654,7 +654,7 @@ function setupIpcHandlers() {
     }
   });
 
-  ipcMain.handle('whisper:retry-auto-detection', async (event) => {
+  ipcMain.handle('whisper:retry-auto-detection', async () => {
     try {
       const result = await dependencyChecker.checkWhisper();
       
@@ -678,7 +678,7 @@ function setupIpcHandlers() {
     }
   });
 
-  ipcMain.handle('whisper:get-detected-paths', async (event) => {
+  ipcMain.handle('whisper:get-detected-paths', async () => {
     try {
       const detectedPaths = await dependencyChecker.getDetectedWhisperPaths();
       return {

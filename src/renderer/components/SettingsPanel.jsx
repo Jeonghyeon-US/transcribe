@@ -160,7 +160,7 @@ function SettingsPanel({ settings, dependencyStatus, modelError: propModelError,
       const confirmInstall = window.confirm(
         t('settings.engineNotInstalledConfirm', { engineName: selectedEngineInfo.name })
       );
-ㅇ      
+      
       if (confirmInstall) {
         // 설치 진행
         await handleEngineInstall(engineType);
