@@ -97,7 +97,14 @@ class WhisperCppEngine extends BaseWhisperEngine {
       '-f', audioPath,
       '-l', options.language || 'ko',
       '-t', (options.threads || 4).toString(),
-      '-pp' // 진행률 출력 활성화
+      '-pp', // 진행률 출력 활성화
+      // 반복 방지 옵션들
+      '-tp', '0.0', // temperature = 0.0 (deterministic, reduces hallucination)
+      '-et', '2.40', // entropy threshold for decoder fail
+      '-lpt', '-1.00', // log probability threshold for decoder fail
+      '-nth', '0.60', // no speech threshold
+      '-sns', // suppress non-speech tokens
+      '--suppress-regex', '.*(.)\\1{10,}.*' // 10번 이상 반복되는 문자 패턴 억제
     ];
 
     // 출력 형식 설정
@@ -601,6 +608,17 @@ class WhisperCppEngine extends BaseWhisperEngine {
     }
 
     return paths;
+  }
+
+  /**
+   * 현재 실행 중인 프로세스 취소
+   */
+  cancelCurrentProcess() {
+    if (this.currentProcess) {
+      console.log('🛑 whisper.cpp 프로세스 취소 중...');
+      this.currentProcess.kill('SIGTERM');
+      this.currentProcess = null;
+    }
   }
 }
 

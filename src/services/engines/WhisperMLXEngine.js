@@ -463,6 +463,17 @@ except Exception as e:
       return false;
     }
   }
+
+  /**
+   * 현재 실행 중인 프로세스 취소
+   */
+  cancelCurrentProcess() {
+    if (this.currentProcess) {
+      console.log('🛑 MLX Whisper 프로세스 취소 중...');
+      this.currentProcess.kill('SIGTERM');
+      this.currentProcess = null;
+    }
+  }
 }
 
 module.exports = WhisperMLXEngine;

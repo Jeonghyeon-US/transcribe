@@ -268,6 +268,29 @@ class WhisperEngineManager {
   }
 
   /**
+   * 현재 실행 중인 프로세스 취소
+   */
+  cancelCurrentProcess() {
+    if (!this.selectedEngine) {
+      console.log('🛑 취소할 활성 엔진이 없습니다.');
+      return;
+    }
+
+    const engine = this.engines[this.selectedEngine];
+    if (!engine) {
+      console.log('🛑 선택된 엔진을 찾을 수 없습니다.');
+      return;
+    }
+
+    if (typeof engine.cancelCurrentProcess === 'function') {
+      console.log(`🛑 ${this.selectedEngine} 엔진 프로세스 취소 중...`);
+      engine.cancelCurrentProcess();
+    } else {
+      console.log(`🛑 ${this.selectedEngine} 엔진은 프로세스 취소를 지원하지 않습니다.`);
+    }
+  }
+
+  /**
    * 모든 엔진 정리 (프로세스 종료 시)
    */
   cleanup() {

@@ -24,7 +24,7 @@ class ChunkService {
     
     // 청크 설정
     this.config = {
-      chunkDurationSeconds: 600, // 10분 = 600초
+      chunkDurationSeconds: 180, // 3분 = 180초 (반복 문제 방지를 위해 단축)
       overlapSeconds: 2,         // 청크 간 2초 겹침 (음성 손실 방지)
       maxRetries: 3,             // 실패한 청크 최대 재시도 횟수
       tempDirectory: 'chunks'    // 임시 청크 저장 디렉토리
