@@ -392,8 +392,16 @@ try:
     
     print("Lightning Whisper MLX 모델 로딩 완료")
     
-    # 음성 인식 실행
-    result = whisper.transcribe(audio_path="${audioPath}")
+    # 음성 인식 실행 (GitHub issue #2755, OpenAI PR #1903 기반 hallucination 방지 최적화)
+    result = whisper.transcribe(
+        audio_path="${audioPath}",
+        language="${options.language || 'ko'}",
+        temperature=0.0,  # deterministic output, reduces hallucination
+        beam_size=5,      # increased beam size for better quality (MLX limitation)
+        no_speech_threshold=0.6,  # proper silence detection
+        logprob_threshold=-1.0,   # log probability threshold for decoder fail
+        compression_ratio_threshold=2.4  # entropy threshold for decoder fail
+    )
     
     # 결과를 JSON 형태로 출력
     print("LIGHTNING_RESULT_START")

@@ -22,10 +22,10 @@ class ChunkService {
     this.progressCallback = null;
     this.abortController = null;
     
-    // 청크 설정
+    // 청크 설정 (GitHub issue #2755 분석: 15-20분 이후 hallucination 발생 패턴)
     this.config = {
-      chunkDurationSeconds: 180, // 3분 = 180초 (반복 문제 방지를 위해 단축)
-      overlapSeconds: 2,         // 청크 간 2초 겹침 (음성 손실 방지)
+      chunkDurationSeconds: 120, // 2분 = 120초 (hallucination loop 방지를 위해 더 단축)
+      overlapSeconds: 3,         // 청크 간 3초 겹침 (문맥 손실 방지 강화)
       maxRetries: 3,             // 실패한 청크 최대 재시도 횟수
       tempDirectory: 'chunks'    // 임시 청크 저장 디렉토리
     };

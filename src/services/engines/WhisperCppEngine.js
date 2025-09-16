@@ -98,11 +98,12 @@ class WhisperCppEngine extends BaseWhisperEngine {
       '-l', options.language || 'ko',
       '-t', (options.threads || 4).toString(),
       '-pp', // 진행률 출력 활성화
-      // 반복 방지 옵션들
+      // 반복 방지 옵션들 (GitHub issue #2755, OpenAI PR #1903 기반 최적화)
       '-tp', '0.0', // temperature = 0.0 (deterministic, reduces hallucination)
+      '-bs', '8', // beam_size = 8 (max available, critical for preventing hallucination loops)
       '-et', '2.40', // entropy threshold for decoder fail
       '-lpt', '-1.00', // log probability threshold for decoder fail
-      '-nth', '0.60', // no speech threshold
+      '-nth', '0.60', // no speech threshold (proper silence detection)
       '-sns', // suppress non-speech tokens
       '--suppress-regex', '.*(.)\\1{10,}.*' // 10번 이상 반복되는 문자 패턴 억제
     ];

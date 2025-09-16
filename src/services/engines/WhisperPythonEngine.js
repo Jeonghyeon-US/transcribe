@@ -96,7 +96,13 @@ class WhisperPythonEngine extends BaseWhisperEngine {
       audioPath,
       '--model', options.model || 'base',
       '--language', options.language || 'ko',
-      '--output_dir', outputDir
+      '--output_dir', outputDir,
+      // GitHub issue #2755, OpenAI PR #1903 기반 hallucination 방지 최적화
+      '--temperature', options.temperature?.toString() || '0.0',
+      '--beam_size', options.beam_size?.toString() || '5',
+      '--compression_ratio_threshold', options.compression_ratio_threshold?.toString() || '2.4',
+      '--logprob_threshold', options.logprob_threshold?.toString() || '-1.0',
+      '--no_speech_threshold', options.no_speech_threshold?.toString() || '0.6'
     ];
 
     // 출력 형식 설정
@@ -104,15 +110,7 @@ class WhisperPythonEngine extends BaseWhisperEngine {
       args.push('--output_format', format);
     }
 
-    // 추가 옵션들
-    if (options.temperature !== undefined) {
-      args.push('--temperature', options.temperature.toString());
-    }
-    
-    if (options.beam_size !== undefined) {
-      args.push('--beam_size', options.beam_size.toString());
-    }
-
+    // 추가 옵션들 (기본값이 이미 설정된 것들은 제외)
     if (options.best_of !== undefined) {
       args.push('--best_of', options.best_of.toString());
     }
@@ -139,18 +137,6 @@ class WhisperPythonEngine extends BaseWhisperEngine {
 
     if (options.fp16 === false) {
       args.push('--fp16', 'False');
-    }
-
-    if (options.compression_ratio_threshold !== undefined) {
-      args.push('--compression_ratio_threshold', options.compression_ratio_threshold.toString());
-    }
-
-    if (options.logprob_threshold !== undefined) {
-      args.push('--logprob_threshold', options.logprob_threshold.toString());
-    }
-
-    if (options.no_speech_threshold !== undefined) {
-      args.push('--no_speech_threshold', options.no_speech_threshold.toString());
     }
 
     // 디바이스 설정
