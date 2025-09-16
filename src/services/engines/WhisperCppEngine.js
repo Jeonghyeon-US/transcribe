@@ -90,7 +90,12 @@ class WhisperCppEngine extends BaseWhisperEngine {
     const modelPath = await this._getModelPath(options.model || 'base');
     
     const outputDir = options.outputDir || path.dirname(audioPath);
-    const formats = Array.isArray(options.format) ? options.format : [options.format || 'txt'];
+    // 내보내기 옵션을 위해 항상 TXT와 SRT 모두 생성
+    const formats = ['txt', 'srt'];
+    // 사용자가 추가 형식을 요청한 경우 추가
+    if (options.format && !formats.includes(options.format)) {
+      formats.push(options.format);
+    }
     
     const args = [
       '-m', modelPath,
@@ -108,19 +113,17 @@ class WhisperCppEngine extends BaseWhisperEngine {
       '--suppress-regex', '.*(.)\\1{10,}.*' // 10번 이상 반복되는 문자 패턴 억제
     ];
 
-    // Advanced hallucination suppression (PR #1838)
+    // Word timestamps support (for better accuracy)
     if (options.wordTimestamps !== false) {
-      args.push('--word_timestamps', 'true');
-      
-      // Skip silence before hallucinations (requires word timestamps)
-      if (options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0) {
-        args.push('--hallucination_silence_threshold', options.hallucinationSilenceThreshold.toString());
-      }
-      
-      // VAD-like clip timestamps (requires word timestamps)
-      if (options.clipTimestamps) {
-        args.push('--clip_timestamps', options.clipTimestamps);
-      }
+      args.push('-owts'); // output script for generating karaoke video (includes word timestamps)
+    }
+
+    // Voice Activity Detection (VAD) for hallucination suppression
+    if (options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0) {
+      args.push('--vad'); // enable VAD
+      args.push('-vsd', (options.hallucinationSilenceThreshold * 1000).toString()); // min silence duration in ms
+      args.push('-vt', '0.5'); // VAD threshold
+      args.push('-vp', '30'); // VAD speech padding
     }
 
     // 출력 형식 설정
@@ -224,13 +227,25 @@ class WhisperCppEngine extends BaseWhisperEngine {
             try {
               const txtFile = actualOutputFiles.find(f => f.endsWith('.txt'));
               if (txtFile && fs.existsSync(txtFile)) {
-                text = fs.readFileSync(txtFile, 'utf-8').trim();
+                // UTF-8 BOM 제거 및 안전한 읽기
+                const buffer = fs.readFileSync(txtFile);
+                text = buffer.toString('utf8').replace(/^\uFEFF/, '').trim();
+                console.log('🔍 TXT 파일 읽기 성공:', txtFile);
+                console.log('🔍 TXT 내용 미리보기:', text.substring(0, 100));
               }
               
               const srtFile = actualOutputFiles.find(f => f.endsWith('.srt'));
               if (srtFile && fs.existsSync(srtFile)) {
-                const srtContent = fs.readFileSync(srtFile, 'utf-8');
+                // UTF-8 BOM 제거 및 안전한 읽기
+                const buffer = fs.readFileSync(srtFile);
+                const srtContent = buffer.toString('utf8').replace(/^\uFEFF/, '');
+                console.log('🔍 SRT 파일 읽기 성공:', srtFile);
+                console.log('🔍 SRT 내용 미리보기:', srtContent.substring(0, 200));
                 segments = this._parseSRTToSegments(srtContent);
+                console.log('🔍 파싱된 segments 수:', segments.length);
+                if (segments.length > 0) {
+                  console.log('🔍 첫 번째 segment:', segments[0]);
+                }
               }
             } catch (readError) {
               console.warn('출력 파일 읽기 실패:', readError.message);
@@ -476,18 +491,37 @@ class WhisperCppEngine extends BaseWhisperEngine {
    */
   _parseSRTToSegments(srtContent) {
     const segments = [];
-    const blocks = srtContent.trim().split('\n\n');
+    // 인코딩 문제 방지를 위한 추가 처리
+    const cleanContent = srtContent
+      .replace(/^\uFEFF/, '') // UTF-8 BOM 제거
+      .replace(/\r\n/g, '\n') // Windows 줄바꿈 통일
+      .replace(/\r/g, '\n'); // Mac 줄바꿈 통일
     
-    for (const block of blocks) {
+    const blocks = cleanContent.trim().split('\n\n');
+    console.log('🔍 SRT 블록 개수:', blocks.length);
+    
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i];
       const lines = block.trim().split('\n');
       if (lines.length >= 3) {
         const timeMatch = lines[1].match(/(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})/);
         if (timeMatch) {
-          segments.push({
+          const segmentText = lines.slice(2).join(' ').trim();
+          const segment = {
             start: this._timeToSeconds(timeMatch[1]),
             end: this._timeToSeconds(timeMatch[2]),
-            text: lines.slice(2).join(' ')
-          });
+            text: segmentText
+          };
+          
+          // 디버깅 로그 (첫 5개와 마지막 5개만)
+          if (i < 5 || i >= blocks.length - 5) {
+            console.log(`🔍 Segment ${i + 1}:`, {
+              time: `${timeMatch[1]} --> ${timeMatch[2]}`,
+              text: segmentText.substring(0, 50) + (segmentText.length > 50 ? '...' : '')
+            });
+          }
+          
+          segments.push(segment);
         }
       }
     }

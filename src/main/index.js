@@ -1,8 +1,10 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
+const fs = require('fs').promises;
 const DependencyChecker = require('./dependency-checker');
-const FFmpegService = require('../services/ffmpeg-service');
-const WhisperService = require('../services/whisper-service');
+const ffmpegService = require('../services/ffmpeg-service');
+const whisperManager = require('../services/whisper-engine-manager');
+const { prepareFileContent, logEncodingInfo } = require('../utils/encoding-utils');
 const isDev = !app.isPackaged;
 
 // Keep a global reference of the window object
@@ -10,8 +12,6 @@ let mainWindow;
 
 // 서비스 인스턴스들
 const dependencyChecker = new DependencyChecker();
-const ffmpegService = new FFmpegService();
-const whisperService = new WhisperService();
 
 /**
  * 메인 윈도우 생성
@@ -550,7 +550,17 @@ function setupIpcHandlers() {
   ipcMain.handle('whisper:save-transcription', async (event, { text, filePath, format, segments = [] }) => {
     try {
       const fs = require('fs').promises;
+      const { prepareFileContent, logEncodingInfo } = require('../utils/encoding-utils');
       let content;
+
+      console.log('=== 파일 저장 시작 ===');
+      console.log('받은 텍스트 길이:', text?.length || 0);
+      console.log('받은 텍스트 미리보기 (첫 100자):', text?.substring(0, 100) || '없음');
+      console.log('파일 경로:', filePath);
+      console.log('형식:', format);
+      console.log('segments 개수:', segments?.length || 0);
+      console.log('segments 첫 5개:', segments?.slice(0, 5) || []);
+      console.log('받은 text 인코딩 체크:', Buffer.from(text || '', 'utf8').toString('utf8') === (text || ''));
 
       switch (format.toLowerCase()) {
         case 'txt':
@@ -558,11 +568,18 @@ function setupIpcHandlers() {
           break;
         
         case 'srt':
-          content = segments.map((segment, index) => {
-            const start = formatTime(segment.start);
-            const end = formatTime(segment.end);
-            return `${index + 1}\n${start} --> ${end}\n${segment.text}\n`;
-          }).join('\n');
+          if (segments && segments.length > 0) {
+            // segments가 있으면 그대로 사용
+            content = segments.map((segment, index) => {
+              const start = formatTime(segment.start);
+              const end = formatTime(segment.end);
+              return `${index + 1}\n${start} --> ${end}\n${segment.text}\n`;
+            }).join('\n');
+          } else {
+            // segments가 없으면 전체 텍스트를 하나의 segment로 처리
+            console.log('⚠️ segments가 없어서 전체 텍스트로 SRT 생성');
+            content = `1\n00:00:00,000 --> 00:00:10,000\n${text}\n`;
+          }
           break;
         
         case 'json':
@@ -578,7 +595,21 @@ function setupIpcHandlers() {
           throw new Error(`지원하지 않는 형식: ${format}`);
       }
 
-      await fs.writeFile(filePath, content, 'utf8');
+      console.log('저장할 내용 길이:', content?.length || 0);
+      console.log('저장할 내용 미리보기 (첫 100자):', content?.substring(0, 100) || '없음');
+      console.log('저장할 내용 인코딩 체크:', Buffer.from(content || '', 'utf8').toString('utf8') === (content || ''));
+      
+      // 플랫폼별 최적화된 인코딩으로 파일 준비
+      const fileBuffer = prepareFileContent(content, format);
+      
+      // 디버깅 정보 로깅
+      logEncodingInfo(fileBuffer, path.basename(filePath));
+      
+      // 버퍼로 파일 저장 (인코딩과 개행 처리 완료된 상태)
+      await fs.writeFile(filePath, fileBuffer);
+      
+      console.log('파일 저장 완료');
+      console.log('=== 파일 저장 종료 ===');
       
       return { success: true };
     } catch (error) {

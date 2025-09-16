@@ -134,7 +134,7 @@ class WhisperMLXEngine extends BaseWhisperEngine {
     const scriptPath = path.join(outputDir, 'lightning_whisper_mlx_script.py');
     
     try {
-      fs.writeFileSync(scriptPath, pythonScript);
+      fs.writeFileSync(scriptPath, pythonScript, 'utf8');
       
       console.log(`🚀 Lightning Whisper MLX Python 실행: ${this.path} ${scriptPath}`);
 
@@ -378,9 +378,14 @@ class WhisperMLXEngine extends BaseWhisperEngine {
    */
   _generatePythonScript(audioPath, model, batchSize, quant, options) {
     return `#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 from lightning_whisper_mlx import LightningWhisperMLX
 import json
 import sys
+import io
+
+# 표준 출력을 UTF-8로 설정
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 try:
     # Lightning Whisper MLX 초기화
@@ -403,15 +408,8 @@ try:
         "compression_ratio_threshold": 2.4  # entropy threshold for decoder fail
     }
     
-    # Advanced hallucination suppression (PR #1838) - requires word timestamps
-    if ${options.wordTimestamps !== false ? 'True' : 'False'}:
-        transcribe_kwargs["word_timestamps"] = True
-        ${options.hallucinationSilenceThreshold && options.hallucinationSilenceThreshold > 0 ? 
-          `transcribe_kwargs["hallucination_silence_threshold"] = ${options.hallucinationSilenceThreshold}` : 
-          '# hallucination_silence_threshold not specified'}
-        ${options.clipTimestamps ? 
-          `transcribe_kwargs["clip_timestamps"] = "${options.clipTimestamps}"` : 
-          '# clip_timestamps not specified'}
+    # Word timestamps are typically supported by Lightning Whisper MLX
+    transcribe_kwargs["word_timestamps"] = ${options.wordTimestamps !== false ? 'True' : 'False'}
     
     result = whisper.transcribe(**transcribe_kwargs)
     
@@ -421,7 +419,7 @@ try:
         "text": result.get("text", ""),
         "segments": result.get("segments", []),
         "language": result.get("language", "${options.language || ''}")
-    }, ensure_ascii=False))
+    }, ensure_ascii=False, indent=2))
     print("LIGHTNING_RESULT_END")
     
 except Exception as e:
