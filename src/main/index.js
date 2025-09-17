@@ -547,20 +547,33 @@ function setupIpcHandlers() {
   /**
    * 변환 결과 저장
    */
-  ipcMain.handle('whisper:save-transcription', async (event, { text, filePath, format, segments = [] }) => {
+  // 자동변환 결과 저장 (IPC)
+  ipcMain.handle('whisper:save-transcription', async (event, { text, filePath, format, segments = [], settings = {} }) => {
     try {
       const fs = require('fs').promises;
+      const path = require('path');
       const { prepareFileContent, logEncodingInfo } = require('../utils/encoding-utils');
       let content;
 
       console.log('=== 파일 저장 시작 ===');
       console.log('받은 텍스트 길이:', text?.length || 0);
+      console.log('받은 텍스트 타입:', typeof text);
       console.log('받은 텍스트 미리보기 (첫 100자):', text?.substring(0, 100) || '없음');
       console.log('파일 경로:', filePath);
       console.log('형식:', format);
       console.log('segments 개수:', segments?.length || 0);
-      console.log('segments 첫 5개:', segments?.slice(0, 5) || []);
-      console.log('받은 text 인코딩 체크:', Buffer.from(text || '', 'utf8').toString('utf8') === (text || ''));
+      console.log('settings:', settings);
+      console.log('segments 첫 3개:', segments?.slice(0, 3) || []);
+      
+      // 입력 텍스트의 인코딩 상태 확인
+      if (text) {
+        const textBuffer = Buffer.from(text, 'utf8');
+        console.log('🔍 입력 텍스트 인코딩 정보:');
+        console.log('  - 원본 길이:', text.length);
+        console.log('  - UTF-8 버퍼 크기:', textBuffer.length);
+        console.log('  - 역변환 테스트:', textBuffer.toString('utf8') === text);
+        console.log('  - 첫 10바이트 hex:', textBuffer.subarray(0, 10).toString('hex'));
+      }
 
       switch (format.toLowerCase()) {
         case 'txt':
@@ -595,18 +608,54 @@ function setupIpcHandlers() {
           throw new Error(`지원하지 않는 형식: ${format}`);
       }
 
-      console.log('저장할 내용 길이:', content?.length || 0);
-      console.log('저장할 내용 미리보기 (첫 100자):', content?.substring(0, 100) || '없음');
-      console.log('저장할 내용 인코딩 체크:', Buffer.from(content || '', 'utf8').toString('utf8') === (content || ''));
+      console.log('🔍 생성된 content 인코딩 정보:');
+      console.log('  - content 길이:', content?.length || 0);
+      console.log('  - content 타입:', typeof content);
+      console.log('  - content 미리보기 (첫 100자):', content?.substring(0, 100) || '없음');
+      
+      if (content) {
+        const contentBuffer = Buffer.from(content, 'utf8');
+        console.log('  - UTF-8 버퍼 크기:', contentBuffer.length);
+        console.log('  - 역변환 테스트:', contentBuffer.toString('utf8') === content);
+        console.log('  - 첫 20바이트 hex:', contentBuffer.subarray(0, 20).toString('hex'));
+      }
+      
+      // 인코딩 옵션 준비
+      const encodingOptions = {
+        macRomanCompatible: settings.macRomanCompatible || false,
+        forceBom: settings.forceBom || false
+      };
+      
+      // 사용자 설정에 따른 인코딩 선택
+      const targetEncoding = settings.encoding || (encodingOptions.macRomanCompatible ? 'utf8-force-bom' : 'utf8-bom');
+      
+      console.log('🎯 인코딩 설정:');
+      console.log('  - 대상 인코딩:', targetEncoding);
+      console.log('  - macRoman 호환:', encodingOptions.macRomanCompatible);
+      console.log('  - BOM 강제:', encodingOptions.forceBom);
       
       // 플랫폼별 최적화된 인코딩으로 파일 준비
-      const fileBuffer = prepareFileContent(content, format);
+      const fileBuffer = prepareFileContent(content, format, targetEncoding, encodingOptions);
       
       // 디버깅 정보 로깅
       logEncodingInfo(fileBuffer, path.basename(filePath));
       
+      console.log('🔍 파일 저장 직전 버퍼 정보:');
+      console.log('  - 버퍼 크기:', fileBuffer.length);
+      console.log('  - 첫 20바이트 hex:', fileBuffer.subarray(0, 20).toString('hex'));
+      console.log('  - BOM 확인:', fileBuffer.subarray(0, 3).toString('hex') === 'efbbbf');
+      
       // 버퍼로 파일 저장 (인코딩과 개행 처리 완료된 상태)
       await fs.writeFile(filePath, fileBuffer);
+      
+      // 저장 후 파일 읽기 테스트
+      console.log('🔍 저장 후 파일 검증:');
+      const savedBuffer = await fs.readFile(filePath);
+      console.log('  - 저장된 파일 크기:', savedBuffer.length);
+      console.log('  - 첫 20바이트 hex:', savedBuffer.subarray(0, 20).toString('hex'));
+      console.log('  - BOM 확인:', savedBuffer.subarray(0, 3).toString('hex') === 'efbbbf');
+      const savedText = savedBuffer.toString('utf8');
+      console.log('  - 저장된 내용 미리보기:', savedText.substring(0, 100));
       
       console.log('파일 저장 완료');
       console.log('=== 파일 저장 종료 ===');

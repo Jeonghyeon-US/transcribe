@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
  * 설정 패널 컴포넌트
  * 음성 인식 언어, 출력 형식, 품질 등의 설정을 관리
  */
-function SettingsPanel({ settings, dependencyStatus, modelError: propModelError, onSettingsChange, onClose }) {
+function SettingsPanel({ settings, _dependencyStatus, modelError: propModelError, onSettingsChange, _onClose }) {
   const { t } = useTranslation();
   const [languages, setLanguages] = useState({});
   const [outputFormats, setOutputFormats] = useState([]);
-  const [supportedVideoFormats, setSupportedVideoFormats] = useState([]);
+  const [supportedVideoFormats] = useState([]);
   const [whisperModels, setWhisperModels] = useState([]);
   const [availableEngines, setAvailableEngines] = useState([]);
   const [selectedEngine, setSelectedEngine] = useState('');
-  const [engineStates, setEngineStates] = useState({});
+  const [engineStates] = useState({});
   const [installationGuides, setInstallationGuides] = useState({});
   const [isLoading, setIsLoading] = useState(true);
-  const [modelError, setModelError] = useState(null);
+  const [modelError] = useState(null);
   const [showModelDownloadGuide, setShowModelDownloadGuide] = useState(false);
   
   // prop으로 받은 modelError가 있으면 사용, 없으면 로컬 상태 사용
@@ -35,6 +35,9 @@ function SettingsPanel({ settings, dependencyStatus, modelError: propModelError,
     outputDirectory: '',
     enableSpeedAdjustment: false,  // 속도 조절 활성화 여부
     speedAdjustmentFactor: 0.5,    // 속도 배율 (0.5 = 0.5배속)
+    macRomanCompatible: false,     // MacRoman 호환성 (BOM 강제 추가)
+    forceBom: false,               // BOM 강제 추가
+    encoding: 'utf8-bom',          // 기본 인코딩
     ...settings
   };
 
@@ -50,7 +53,7 @@ function SettingsPanel({ settings, dependencyStatus, modelError: propModelError,
     try {
       // 병렬로 모든 데이터 로드
       const [
-        validation,
+        , // validation - 사용하지 않음
         modelsResult,
         languagesResult,
         formatsResult,
@@ -497,6 +500,70 @@ function SettingsPanel({ settings, dependencyStatus, modelError: propModelError,
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* 인코딩 및 호환성 설정 */}
+            <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+              <h4 className="text-sm font-semibold text-gray-700">
+                {t('settings.encoding.title', '인코딩 및 호환성')}
+              </h4>
+              
+              {/* 인코딩 선택 */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t('settings.encoding.type', '문자 인코딩')}
+                </label>
+                <select
+                  value={currentSettings.encoding}
+                  onChange={(e) => handleSettingChange('encoding', e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="utf8-bom">UTF-8 (BOM 포함) - 권장</option>
+                  <option value="utf8">UTF-8 (BOM 없음)</option>
+                  <option value="cp949">CP949 (한국어 윈도우)</option>
+                  <option value="utf8-force-bom">UTF-8 (BOM 강제) - macOS 호환</option>
+                </select>
+                <p className="text-xs text-gray-600 mt-1">
+                  {t('settings.encoding.description', 'BOM 포함 UTF-8이 대부분의 앱에서 가장 안전합니다.')}
+                </p>
+              </div>
+
+              {/* MacRoman 호환성 */}
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  id="macRomanCompatible"
+                  checked={currentSettings.macRomanCompatible}
+                  onChange={(e) => handleSettingChange('macRomanCompatible', e.target.checked)}
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                />
+                <label htmlFor="macRomanCompatible" className="ml-2 text-sm text-gray-700">
+                  {t('settings.encoding.macRomanFix', 'macOS 텍스트 깨짐 방지')}
+                </label>
+              </div>
+              
+              {currentSettings.macRomanCompatible && (
+                <div className="ml-6 p-3 bg-blue-50 rounded-md text-sm text-blue-800">
+                  <p className="font-medium">💡 macOS 호환성 모드 활성화됨</p>
+                  <p className="text-xs mt-1">
+                    TextEdit, 미리보기 등 일부 macOS 앱에서 한글이 깨져 보이는 문제를 방지합니다.
+                  </p>
+                </div>
+              )}
+
+              {/* BOM 강제 추가 */}
+              <div className="flex items-center">
+                <input
+                  type="checkbox"
+                  id="forceBom"
+                  checked={currentSettings.forceBom}
+                  onChange={(e) => handleSettingChange('forceBom', e.target.checked)}
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                />
+                <label htmlFor="forceBom" className="ml-2 text-sm text-gray-700">
+                  {t('settings.encoding.forceBom', 'BOM 항상 추가 (Windows 호환)')}
+                </label>
+              </div>
             </div>
 
             {/* Whisper 온도 설정 */}

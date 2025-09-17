@@ -204,19 +204,19 @@ class WhisperCliEngine extends BaseWhisperEngine {
             try {
               const txtFile = outputFiles.find(f => f.endsWith('.txt'));
               if (txtFile && fs.existsSync(txtFile)) {
-                text = fs.readFileSync(txtFile, 'utf-8').trim();
+                text = fs.readFileSync(txtFile, { encoding: 'utf8' }).trim();
               }
               
               const srtFile = outputFiles.find(f => f.endsWith('.srt'));
               if (srtFile && fs.existsSync(srtFile)) {
-                const srtContent = fs.readFileSync(srtFile, 'utf-8');
+                const srtContent = fs.readFileSync(srtFile, { encoding: 'utf8' });
                 segments = this._parseSRTToSegments(srtContent);
               }
 
               const jsonFile = outputFiles.find(f => f.endsWith('.json'));
               if (jsonFile && fs.existsSync(jsonFile)) {
                 try {
-                  const jsonContent = JSON.parse(fs.readFileSync(jsonFile, 'utf-8'));
+                  const jsonContent = JSON.parse(fs.readFileSync(jsonFile, { encoding: 'utf8' }));
                   if (jsonContent.segments) {
                     segments = jsonContent.segments;
                   }
@@ -521,11 +521,11 @@ class WhisperCliEngine extends BaseWhisperEngine {
   /**
    * 시스템 Python 경로들 생성
    * @param {string} platform - 플랫폼
-   * @param {string} homeDir - 홈 디렉토리
+   * @param {string} _homeDir - 홈 디렉토리 (사용안함)
    * @returns {Array<string>} 시스템 Python 경로 목록
    * @private
    */
-  _getSystemPythonPaths(platform, homeDir) {
+  _getSystemPythonPaths(platform, _homeDir) {
     const paths = [];
     const executable = platform === 'win32' ? 'whisper.exe' : 'whisper';
 

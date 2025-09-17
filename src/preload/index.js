@@ -50,8 +50,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     cancelTranscription: () => ipcRenderer.invoke('whisper:cancel-transcription'),
     selectOutputFile: (defaultName, format) => 
       ipcRenderer.invoke('whisper:select-output-file', { defaultName, format }),
-    saveTranscription: (text, filePath, format, segments) =>
-      ipcRenderer.invoke('whisper:save-transcription', { text, filePath, format, segments }),
+    saveTranscription: (text, filePath, format, segments, settings) =>
+      ipcRenderer.invoke('whisper:save-transcription', { text, filePath, format, segments, settings }),
     // 새로운 경로 설정 API들
     setCustomPath: (customPath) => ipcRenderer.invoke('whisper:set-custom-path', { customPath }),
     getInfo: () => ipcRenderer.invoke('whisper:get-info'),

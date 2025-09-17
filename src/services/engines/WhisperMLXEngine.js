@@ -109,8 +109,6 @@ class WhisperMLXEngine extends BaseWhisperEngine {
       throw new Error('Lightning Whisper MLX가 설치되지 않았습니다.');
     }
 
-    const outputDir = options.outputDir || path.dirname(audioPath);
-    
     // Lightning Whisper MLX는 Python API만 지원
     return this._transcribeWithPython(audioPath, options, onProgress);
   }

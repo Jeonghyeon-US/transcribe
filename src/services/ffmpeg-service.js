@@ -51,7 +51,7 @@ class FFmpegService {
       const ffmpegArgs = this._buildExtractCommand(videoPath, outputPath, options);
       
       // FFmpeg 실행
-      const result = await this._runFFmpegCommand(ffmpegArgs, videoInfo.duration);
+      await this._runFFmpegCommand(ffmpegArgs, videoInfo.duration);
       
       // 출력 파일 검증
       await this._validateOutputFile(outputPath);

@@ -1,7 +1,6 @@
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs').promises;
-const fsSync = require('fs');
 const os = require('os');
 
 /**
@@ -634,10 +633,10 @@ class DependencyChecker {
   /**
    * 출력에서 버전 정보 추출
    * @param {string} output 
-   * @param {string} type 
+   * @param {string} _type 
    * @returns {string}
    */
-  extractVersionFromOutput(output, type) {
+  extractVersionFromOutput(output, _type) {
     // 버전 패턴 매칭
     const patterns = [
       /version\s+(\d+\.\d+\.\d+)/i,

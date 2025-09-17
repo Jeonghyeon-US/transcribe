@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n'; // i18n 초기화
 import FileDropzone from './components/FileDropzone';
@@ -197,14 +197,26 @@ function App() {
         throw new Error(`음성 인식 실패: ${transcriptionResult.error}`);
       }
 
+      // 🔍 디버깅: transcriptionResult 확인
+      console.log('🔍 [App] transcriptionResult:', transcriptionResult);
+      console.log('🔍 [App] transcriptionResult.text 타입:', typeof transcriptionResult.text);
+      console.log('🔍 [App] transcriptionResult.text 길이:', transcriptionResult.text?.length);
+      console.log('🔍 [App] transcriptionResult.text 첫 100자:', transcriptionResult.text?.substring(0, 100));
+
       // 결과 설정
-      setResult({
+      const finalResult = {
         ...transcriptionResult,
         inputPath: selectedFile.path,
         language: settings.language,
         model: settings.model,
         format: settings.outputFormat
-      });
+      };
+      
+      // 🔍 디버깅: 최종 result 확인
+      console.log('🔍 [App] 최종 result:', finalResult);
+      console.log('🔍 [App] 최종 result.text 첫 100자:', finalResult.text?.substring(0, 100));
+      
+      setResult(finalResult);
 
       setProgress({ stage: 'completed', progress: 100 });
 
@@ -259,14 +271,27 @@ function App() {
     }
   };
 
-  const handleExportResult = async (text, filePath, format) => {
+  const handleExportResult = async (text, filePath, format, exportSettings = {}) => {
     try {
+      // 🔍 디버깅: 저장할 텍스트 확인
+      console.log('🔍 [App.handleExportResult] 저장할 텍스트 타입:', typeof text);
+      console.log('🔍 [App.handleExportResult] 저장할 텍스트 길이:', text?.length);
+      console.log('🔍 [App.handleExportResult] 저장할 텍스트 첫 100자:', text?.substring(0, 100));
+      console.log('🔍 [App.handleExportResult] 파일경로:', filePath);
+      console.log('🔍 [App.handleExportResult] 형식:', format);
+      console.log('🔍 [App.handleExportResult] segments 개수:', result?.segments?.length);
+      console.log('🔍 [App.handleExportResult] 인코딩 설정:', exportSettings);
+      
+      // 현재 설정과 export 설정을 병합
+      const mergedSettings = { ...settings, ...exportSettings };
+      
       // 실제 파일 저장 로직은 메인 프로세스에서 처리
       const saveResult = await window.electronAPI.whisper.saveTranscription(
         text,
         filePath,
         format,
-        result.segments || []
+        result.segments || [],
+        mergedSettings
       );
 
       if (saveResult.success) {
@@ -484,6 +509,7 @@ function App() {
       {result?.showPanel && (
         <ResultsPanel
           result={result}
+          settings={settings}
           onSave={handleSaveResult}
           onExport={handleExportResult}
           onClose={() => setResult({ ...result, showPanel: false })}

@@ -1,4 +1,3 @@
-const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs').promises;
 const fsSync = require('fs');
@@ -76,7 +75,6 @@ class WhisperService {
       
       // 사용 가능한 엔진 확인
       const installedEngines = this.engineManager.getInstalledEngineTypes();
-      const allEngines = this.engineManager.getAvailableEngines();
       
       if (installedEngines.length > 0) {
         console.log(`✅ ${installedEngines.length}개 엔진 발견:`, installedEngines);
@@ -325,10 +323,10 @@ class WhisperService {
   /**
    * 사용자 정의 Whisper 경로 설정
    * @deprecated 새로운 엔진 매니저 사용
-   * @param {string} customPath - 사용자가 지정한 Whisper 실행 파일 경로
+   * @param {string} _customPath - 사용자가 지정한 Whisper 실행 파일 경로 (사용안함)
    * @returns {Promise<Object>} 설정 결과
    */
-  async setCustomWhisperPath(customPath) {
+  async setCustomWhisperPath(_customPath) {
     console.warn('setCustomWhisperPath는 deprecated입니다. 새로운 엔진 선택 기능을 사용하세요.');
     return {
       success: false,

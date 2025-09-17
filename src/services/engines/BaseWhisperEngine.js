@@ -22,11 +22,11 @@ class BaseWhisperEngine {
   /**
    * 음성 인식 실행
    * @param {string} audioPath - 오디오 파일 경로
-   * @param {Object} options - 인식 옵션
-   * @param {Function} onProgress - 진행률 콜백
+   * @param {Object} _options - 인식 옵션 (하위 클래스에서 구현)
+   * @param {Function} _onProgress - 진행률 콜백 (하위 클래스에서 구현)
    * @returns {Promise<Object>} 인식 결과
    */
-  async transcribe(audioPath, options = {}, onProgress = null) {
+  async transcribe(audioPath, _options = {}, _onProgress = null) {
     throw new Error('transcribe() 메서드는 하위 클래스에서 구현되어야 합니다.');
   }
 

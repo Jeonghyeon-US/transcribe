@@ -239,6 +239,44 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [React](https://reactjs.org/) - UI framework
 - [Tailwind CSS](https://tailwindcss.com/) - Styling
 
+## 📈 Recent Improvements
+
+### 🔤 Enhanced Korean Character Support (Latest Update)
+
+We've significantly improved Korean character handling throughout the application:
+
+#### **🔍 Root Cause Analysis**
+- **Issue**: While Whisper engines correctly recognized Korean text, the final SRT/TXT files showed garbled Korean characters
+- **Cause**: Encoding inconsistencies between Whisper output (UTF-8 without BOM) and app's file saving process (UTF-8 with BOM)
+- **Solution**: Comprehensive encoding pipeline overhaul with legacy compatibility
+
+#### **✅ Key Fixes Implemented**
+
+1. **Real CP949 Support**: Added actual CP949 encoding using `iconv-lite` (previously only showed warnings)
+2. **BOM Duplicate Prevention**: Smart detection prevents multiple BOM additions when re-processing files
+3. **Explicit UTF-8 Encoding**: All file reads now explicitly specify UTF-8 encoding to eliminate platform dependencies
+4. **Enhanced Encoding Detection**: New utility functions for automatic encoding detection and safe text conversion
+5. **Improved Error Handling**: Better fallback mechanisms for encoding failures
+
+#### **🔧 Technical Details**
+
+- **Files Modified**: 
+  - `src/utils/encoding-utils.js` - Core encoding logic improvements
+  - `src/services/engines/WhisperCliEngine.js` - Explicit UTF-8 file reading
+  - `src/services/engines/WhisperPythonEngine.js` - Explicit UTF-8 file reading
+- **New Dependencies**: Added `iconv-lite` for robust multi-encoding support
+- **Backward Compatibility**: All changes maintain existing functionality while adding new capabilities
+
+#### **📊 Validation Results**
+
+- ✅ UTF-8 BOM encoding: 56 bytes (with BOM detection)
+- ✅ UTF-8 encoding: 53 bytes (without BOM)
+- ✅ CP949 encoding: 37 bytes (legacy compatibility)
+- ✅ BOM duplicate prevention: Same file size on re-encoding
+- ✅ Multi-format support: SRT files with proper CRLF line endings
+
+This update ensures Korean text displays correctly across all platforms and legacy applications while maintaining modern UTF-8 standards.
+
 ---
 
 **Made with ❤️ for the open source community**

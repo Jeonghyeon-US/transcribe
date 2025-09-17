@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 /**
  * 결과 패널 컴포넌트
  * 변환 결과 텍스트 표시, 편집, 내보내기 기능 제공
  */
-function ResultsPanel({ result, onSave, onExport, onClose }) {
+function ResultsPanel({ result, settings, onSave, onExport, onClose }) {
+  // 🔍 디버깅: 전달받은 result 데이터 확인
+  console.log('🔍 [ResultsPanel] 전달받은 result:', result);
+  console.log('🔍 [ResultsPanel] result.text 타입:', typeof result?.text);
+  console.log('🔍 [ResultsPanel] result.text 길이:', result?.text?.length);
+  console.log('🔍 [ResultsPanel] result.text 첫 100자:', result?.text?.substring(0, 100));
+  
   const [editableText, setEditableText] = useState(result?.text || '');
+  
+  // 🔍 디버깅: editableText state 확인
+  console.log('🔍 [ResultsPanel] editableText 초기값:', editableText.substring(0, 100));
   const [isEditing, setIsEditing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [replaceTerm, setReplaceTerm] = useState('');
@@ -28,7 +37,7 @@ function ResultsPanel({ result, onSave, onExport, onClose }) {
       const saveResult = await window.electronAPI.whisper.selectOutputFile(defaultName, format);
       
       if (saveResult.success && !saveResult.canceled) {
-        onExport?.(editableText, saveResult.filePath, format);
+        onExport?.(editableText, saveResult.filePath, format, settings);
       }
     } catch (error) {
       console.error('내보내기 오류:', error);

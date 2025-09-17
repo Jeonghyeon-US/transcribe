@@ -201,19 +201,19 @@ class WhisperPythonEngine extends BaseWhisperEngine {
             try {
               const txtFile = outputFiles.find(f => f.endsWith('.txt'));
               if (txtFile && fs.existsSync(txtFile)) {
-                text = fs.readFileSync(txtFile, 'utf-8').trim();
+                text = fs.readFileSync(txtFile, { encoding: 'utf8' }).trim();
               }
               
               const srtFile = outputFiles.find(f => f.endsWith('.srt'));
               if (srtFile && fs.existsSync(srtFile)) {
-                const srtContent = fs.readFileSync(srtFile, 'utf-8');
+                const srtContent = fs.readFileSync(srtFile, { encoding: 'utf8' });
                 segments = this._parseSRTToSegments(srtContent);
               }
 
               const jsonFile = outputFiles.find(f => f.endsWith('.json'));
               if (jsonFile && fs.existsSync(jsonFile)) {
                 try {
-                  const jsonContent = JSON.parse(fs.readFileSync(jsonFile, 'utf-8'));
+                  const jsonContent = JSON.parse(fs.readFileSync(jsonFile, { encoding: 'utf8' }));
                   if (jsonContent.segments) {
                     segments = jsonContent.segments;
                   }

@@ -145,7 +145,14 @@
     "supportedFormats": "지원되는 비디오 형식",
     "dependencyStatus": "의존성 상태",
     "info": "설정을 변경한 후 변환을 시작하세요.",
-    "resetToDefaults": "기본값으로 재설정"
+    "resetToDefaults": "기본값으로 재설정",
+    "encoding": {
+      "title": "인코딩 및 호환성",
+      "type": "문자 인코딩",
+      "description": "BOM 포함 UTF-8이 대부분의 앱에서 가장 안전합니다.",
+      "macRomanFix": "macOS 텍스트 깨짐 방지",
+      "forceBom": "BOM 항상 추가 (Windows 호환)"
+    }
   },
   "progress": {
     "title": "변환 진행 상황",
